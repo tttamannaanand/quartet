@@ -42,7 +42,12 @@ def binomial_american_put(S: float, K: float, r: float, sigma: float, T: float, 
 
 
 def gbm_paths(S: float, r: float, sigma: float, T: float, steps: int, n: int, q: float = 0.0, seed: int = 0) -> np.ndarray:
-    """Geometric Brownian motion paths with antithetic variates. Shape (n, steps + 1)."""
+    """Geometric Brownian motion paths with antithetic variates. Shape (n, steps + 1).
+
+    Paths come in pairs (row i and row i + n // 2 are mirror images), so n must be even.
+    """
+    if n < 2 or n % 2:
+        raise ValueError(f"n must be a positive even number of paths for antithetic pairs, got {n}")
     rng = np.random.default_rng(seed)
     half = n // 2
     z = rng.standard_normal((half, steps))
@@ -113,7 +118,8 @@ def lsm_american_put(
             bt.append(t * dt)
             bs.append(float(grid[better].max()))
     pv = cash * disc
-    keep = np.r_[0:40, n // 2 : n // 2 + 40]  # 40 paths and their antithetic twins
+    k = min(40, n // 2)
+    keep = np.r_[0:k, n // 2 : n // 2 + k]  # up to 40 paths and their antithetic twins
     return LSMResult(float(pv.mean()), float(pv.std() / sqrt(n)), european, bt[::-1], bs[::-1], paths[keep], stop[keep])
 
 

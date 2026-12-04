@@ -108,6 +108,19 @@ def test_exercise_boundary_sits_below_the_strike():
     assert r.boundary_s and all(b < 40 for b in r.boundary_s)
 
 
+def test_gbm_paths_rejects_odd_path_counts():
+    assert lsm.gbm_paths(40, 0.06, 0.2, 1, 10, 1000).shape == (1000, 11)
+    with pytest.raises(ValueError):
+        lsm.gbm_paths(40, 0.06, 0.2, 1, 10, 1001)
+
+
+def test_lsm_runs_with_fewer_than_eighty_paths():
+    r = lsm.lsm_american_put(36, 40, 0.06, 0.2, 1, n=50, seed=3)
+    assert len(r.paths) == 50 and len(r.stop) == 50
+    # Sampled rows still pair each path with its antithetic twin.
+    np.testing.assert_allclose(r.paths[0] * r.paths[25], 36.0**2 * np.exp(2 * (0.06 - 0.02) * np.linspace(0, 1, 51)), rtol=1e-9)
+
+
 # ---------- Heston ----------
 
 P = h.Params(v0=0.04, kappa=1.5, theta=0.05, xi=0.6, rho=-0.7)
