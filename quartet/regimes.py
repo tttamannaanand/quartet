@@ -159,7 +159,8 @@ def _stats(name: str, daily: pd.Series, pos: pd.Series, switches: int) -> Backte
     years = len(daily) / 252
     cagr = eq.iloc[-1] ** (1 / years) - 1
     vol = daily.std() * np.sqrt(252)
-    dd = (eq / eq.cummax() - 1).min()
+    # Start the running peak at the initial 1.0, so a loss from day one counts as a drop.
+    dd = (eq / eq.cummax().clip(lower=1.0) - 1).min()
     return Backtest(name, float(cagr), float(vol), float(cagr / vol if vol else 0), float(dd), float(pos.mean()), switches, eq)
 
 

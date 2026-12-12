@@ -83,6 +83,12 @@ def test_em_never_lowers_likelihood():
     assert all(b >= a - 1e-6 for a, b in zip(lls, lls[1:], strict=False))
 
 
+def test_drawdown_counts_losses_from_the_starting_capital():
+    # Down 10%, down another ~11%, then up: equity 0.9, 0.8, 1.1. The worst drop is 20% from the start.
+    r = pd.Series(np.log([0.9, 0.8 / 0.9, 1.1 / 0.8]), index=pd.bdate_range("2020-01-01", periods=3))
+    assert rg.buy_and_hold(r).max_drawdown == pytest.approx(-0.2)
+
+
 # ---------- Longstaff-Schwartz ----------
 
 
